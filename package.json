@@ -32,7 +32,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.37.0",
-    "@iobroker/testing": "^6.3.3",
+    "@iobroker/testing": "^6.3.4",
     "@types/node": "^22.20.7",
     "eslint": "^9.37.0",
     "globals": "^14.0.0"

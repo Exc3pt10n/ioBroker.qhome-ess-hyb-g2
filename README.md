@@ -137,6 +137,11 @@ See [DEVELOPMENT.md](DEVELOPMENT.md).
     ### **WORK IN PROGRESS**
 -->
 
+### 0.5.2 (2026-12-07)
+
+- (Exc3pt10n) Security update: `cross-spawn` (dependency of the ioBroker libraries) updated to 7.1.2, fixes a critical
+  vulnerability. No functional changes
+
 ### 0.5.1 (2026-11-26)
 
 - (Exc3pt10n) Maintenance release: first release that is published to npm by the release pipeline (trusted publishing

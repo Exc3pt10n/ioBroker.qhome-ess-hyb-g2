@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "qhome-ess-hyb-g2",
-    "version": "0.5.1",
+    "version": "0.5.2",
     "news": {
+      "0.5.2": {
+        "en": "Security update: cross-spawn (dependency of the ioBroker libraries) updated to 7.1.2, fixes a critical vulnerability; no functional changes",
+        "de": "Sicherheitsupdate: cross-spawn (Abhängigkeit der ioBroker-Bibliotheken) auf 7.1.2 aktualisiert, behebt eine kritische Sicherheitslücke; keine funktionalen Änderungen",
+        "ru": "Обновление безопасности: cross-spawn (зависимость библиотек ioBroker) обновлён до 7.1.2, устраняет критическую уязвимость; без функциональных изменений",
+        "pt": "Atualização de segurança: cross-spawn (dependência das bibliotecas ioBroker) atualizado para 7.1.2, corrige uma vulnerabilidade crítica; sem alterações funcionais",
+        "nl": "Beveiligingsupdate: cross-spawn (afhankelijkheid van de ioBroker-bibliotheken) bijgewerkt naar 7.1.2, verhelpt een kritieke kwetsbaarheid; geen functionele wijzigingen",
+        "fr": "Mise à jour de sécurité : cross-spawn (dépendance des bibliothèques ioBroker) mis à jour vers 7.1.2, corrige une vulnérabilité critique ; aucune modification fonctionnelle",
+        "it": "Aggiornamento di sicurezza: cross-spawn (dipendenza delle librerie ioBroker) aggiornato alla 7.1.2, corregge una vulnerabilità critica; nessuna modifica funzionale",
+        "es": "Actualización de seguridad: cross-spawn (dependencia de las bibliotecas de ioBroker) actualizado a 7.1.2, corrige una vulnerabilidad crítica; sin cambios funcionales",
+        "pl": "Aktualizacja bezpieczeństwa: cross-spawn (zależność bibliotek ioBroker) zaktualizowany do 7.1.2, usuwa krytyczną lukę; bez zmian funkcjonalnych",
+        "uk": "Оновлення безпеки: cross-spawn (залежність бібліотек ioBroker) оновлено до 7.1.2, усуває критичну вразливість; без функціональних змін",
+        "zh-cn": "安全更新：cross-spawn（ioBroker 库的依赖项）已更新至 7.1.2，修复一个严重漏洞；无功能变更"
+      },
       "0.5.1": {
         "en": "Maintenance release: first release published to npm by the release pipeline (with provenance), no functional changes",
         "de": "Wartungsversion: erste Veröffentlichung auf npm über die Release-Pipeline (mit Provenance), keine funktionalen Änderungen",

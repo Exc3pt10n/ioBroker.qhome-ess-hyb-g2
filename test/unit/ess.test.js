@@ -169,15 +169,26 @@ describe("Objektnamen", () => {
   const { counterObjects } = require("../../lib/counters");
   const nonAscii = /[^\x20-\x7e]/;
 
-  it("jeder Datenpunkt hat einen englischen und einen deutschen Namen", () => {
+  it("jeder Datenpunkt hat einen Namen in allen 11 Sprachen (ioBroker-Objektprüfung E6001)", () => {
+    const { LANGUAGES } = require("../../lib/i18n");
     const all = [
       ...Object.entries(STATES).map(([id, d]) => [id, d.name]),
       ...Object.entries(counterObjects()).map(([id, o]) => [`counters.${id}`, o.common.name]),
     ];
     for (const [id, name] of all) {
       expect(name, id).to.be.an("object");
+      expect(Object.keys(name), id).to.have.members(LANGUAGES);
       expect(name.en, `${id}.en`).to.be.a("string").and.not.match(nonAscii);
-      expect(name.de, `${id}.de`).to.be.a("string").that.is.not.empty;
+      for (const lang of LANGUAGES) {
+        expect(name[lang], `${id}.${lang}`).to.be.a("string").that.is.not.empty.and.not.include("undefined");
+      }
+    }
+  });
+
+  it("die Übersetzungstabelle ist vollständig", () => {
+    const { LANGUAGES, TRANSLATIONS } = require("../../lib/i18n");
+    for (const [en, tr] of Object.entries(TRANSLATIONS)) {
+      expect(Object.keys(tr), en).to.have.members(LANGUAGES.slice(1));
     }
   });
 

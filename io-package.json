@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "qhome-ess-hyb-g2",
-    "version": "0.5.3",
+    "version": "0.6.0",
     "news": {
+      "0.6.0": {
+        "en": "Breaking: battery charge/discharge indicators are booleans. Counters work with long polling intervals, setting renamed to updateInterval (migrated), maximum age for additional inverters, user object names are kept, new icon",
+        "de": "Breaking: Lade-/Entladeindikatoren der Batterie sind boolesch. Zähler funktionieren mit langen Abfrageintervallen, Einstellung in updateInterval umbenannt (migriert), Höchstalter für zusätzliche Erzeuger, eigene Objektnamen bleiben erhalten, neues Icon",
+        "ru": "Критическое изменение: индикаторы заряда/разряда батареи стали логическими. Счётчики работают при длинных интервалах опроса, настройка переименована в updateInterval (перенесена), максимальный возраст для дополнительных инверторов, пользовательские имена объектов сохраняются, новый значок",
+        "pt": "Alteração incompatível: os indicadores de carga/descarga da bateria são booleanos. Os contadores funcionam com intervalos de consulta longos, configuração renomeada para updateInterval (migrada), idade máxima para inversores adicionais, nomes de objetos do utilizador são mantidos, novo ícone",
+        "nl": "Breaking: laad-/ontlaadindicatoren van de batterij zijn booleans. Tellers werken met lange pollingintervallen, instelling hernoemd naar updateInterval (gemigreerd), maximale leeftijd voor extra omvormers, eigen objectnamen blijven behouden, nieuw pictogram",
+        "fr": "Rupture : les indicateurs de charge/décharge de la batterie sont des booléens. Les compteurs fonctionnent avec de longs intervalles d'interrogation, paramètre renommé en updateInterval (migré), âge maximal pour les onduleurs supplémentaires, les noms d'objets de l'utilisateur sont conservés, nouvelle icône",
+        "it": "Modifica incompatibile: gli indicatori di carica/scarica della batteria sono booleani. I contatori funzionano con intervalli di interrogazione lunghi, impostazione rinominata in updateInterval (migrata), età massima per gli inverter aggiuntivi, i nomi degli oggetti dell'utente vengono mantenuti, nuova icona",
+        "es": "Cambio incompatible: los indicadores de carga/descarga de la batería son booleanos. Los contadores funcionan con intervalos de consulta largos, ajuste renombrado a updateInterval (migrado), antigüedad máxima para inversores adicionales, se conservan los nombres de objetos del usuario, nuevo icono",
+        "pl": "Zmiana niezgodna: wskaźniki ładowania/rozładowania baterii są typu logicznego. Liczniki działają przy długich interwałach odpytywania, ustawienie zmieniono na updateInterval (zmigrowane), maksymalny wiek dla dodatkowych falowników, nazwy obiektów użytkownika są zachowywane, nowa ikona",
+        "uk": "Несумісна зміна: індикатори заряду/розряду батареї стали логічними. Лічильники працюють із довгими інтервалами опитування, налаштування перейменовано на updateInterval (перенесено), максимальний вік для додаткових інверторів, імена об'єктів користувача зберігаються, новий значок",
+        "zh-cn": "破坏性变更：电池充放电指示改为布尔值。计数器支持较长的轮询间隔，设置更名为 updateInterval（自动迁移），新增附加逆变器的最大时长，保留用户修改的对象名称，新图标"
+      },
       "0.5.3": {
         "en": "Object names translated into all 11 ioBroker languages (previously only English and German); fixes the object check of the ioBroker repository (E6001)",
         "de": "Objektnamen in alle 11 ioBroker-Sprachen übersetzt (bisher nur Englisch und Deutsch); behebt die Objektprüfung des ioBroker-Repositorys (E6001)",
@@ -104,6 +117,10 @@
     "enabled": true,
     "extIcon": "https://raw.githubusercontent.com/Exc3pt10n/ioBroker.qhome-ess-hyb-g2/main/admin/qhome-ess-hyb-g2.png",
     "readme": "https://github.com/Exc3pt10n/ioBroker.qhome-ess-hyb-g2/blob/main/README.md",
+    "docs": {
+      "en": "README.md",
+      "de": "docs/de/README.md"
+    },
     "loglevel": "info",
     "tier": 3,
     "mode": "daemon",
@@ -129,7 +146,8 @@
   "native": {
     "hostname": "qhome.local",
     "batCapacity": 4,
-    "uptIntervall": 1,
+    "updateInterval": 1,
+    "extPvMaxAge": 60,
     "extPvSources": []
   },
   "objects": [],

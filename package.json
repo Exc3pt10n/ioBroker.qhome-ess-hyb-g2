@@ -1,6 +1,6 @@
 {
   "name": "iobroker.qhome-ess-hyb-g2",
-  "version": "0.5.3",
+  "version": "0.6.0",
   "description": "Real-time values and energy counters of a Q CELLS Q.HOME+ ESS HYB-G2 home storage system",
   "author": {
     "name": "Exc3pt10n",

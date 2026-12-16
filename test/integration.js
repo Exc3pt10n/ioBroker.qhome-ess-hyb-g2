@@ -45,7 +45,7 @@ tests.integration(path.join(__dirname, ".."), {
         this.timeout(60000);
         const harness = getHarness();
         await harness.changeAdapterConfig("qhome-ess-hyb-g2", {
-          native: { hostname: `127.0.0.1:${PORT}`, batCapacity: 4, uptIntervall: 1 },
+          native: { hostname: `127.0.0.1:${PORT}`, batCapacity: 4, uptIntervall: 2 }, // alter Name, wird umbenannt
         });
         await harness.startAdapterAndWait();
         await new Promise((r) => setTimeout(r, 3000));
@@ -57,6 +57,11 @@ tests.integration(path.join(__dirname, ".."), {
         chai.expect((await get("GridPwFeedInWb")).val).to.equal(500);
         chai.expect((await get("BtLast")).val).to.equal(240);
         chai.expect((await get("BtStusCd")).ack).to.equal(true);
+        chai.expect((await get("BtChargeIndicator")).val).to.equal(true);
+        // Einstellung uptIntervall (bis 0.5.x) wurde in updateInterval umbenannt
+        const inst = await harness.objects.getObjectAsync("system.adapter.qhome-ess-hyb-g2.0");
+        chai.expect(inst.native.updateInterval).to.equal(2);
+        chai.expect(inst.native).to.not.have.property("uptIntervall");
         // Abfragezeitpunkt als Zeitstempel (ms, Rolle date)
         chai.expect((await get("ColecTm")).val).to.equal(new Date(2025, 10, 10, 14, 30, 5).getTime());
         const colecObj = await harness.objects.getObjectAsync("qhome-ess-hyb-g2.0.ColecTm");
@@ -112,6 +117,13 @@ tests.integration(path.join(__dirname, ".."), {
         await harness.states.setStateAsync(`${ns}.total.periodKey`, { val: "total", ack: true });
         await harness.states.setStateAsync(`${ns}.total.PvGen`, { val: 1000, ack: true });
 
+        // Vom Nutzer umbenanntes Objekt (der Adapter hatte einen anderen Namen gesetzt)
+        await harness.objects.setObjectAsync("qhome-ess-hyb-g2.0.PvPwExt", {
+          type: "state",
+          common: { name: "Zweiter Wechselrichter", type: "number", role: "value.power", unit: "kW", read: true, write: false },
+          native: { nameHash: "000000000000" },
+        });
+
         // Objekt aus 0.4.0 mit SQL-Einstellungen (wie in einer echten Installation)
         const sqlCustom = { "sql.0": { enabled: true, changesOnly: true, retention: 604800 } };
         await harness.objects.setObjectAsync("qhome-ess-hyb-g2.0.PvPw", {
@@ -139,7 +151,7 @@ tests.integration(path.join(__dirname, ".."), {
           native: {},
         });
         await harness.changeAdapterConfig("qhome-ess-hyb-g2", {
-          native: { hostname: `127.0.0.1:${PORT + 1}`, batCapacity: 4, uptIntervall: 1 },
+          native: { hostname: `127.0.0.1:${PORT + 1}`, batCapacity: 4, updateInterval: 1 },
         });
         await harness.startAdapterAndWait();
         await new Promise((r) => setTimeout(r, 6000));
@@ -159,6 +171,10 @@ tests.integration(path.join(__dirname, ".."), {
         chai.expect(pvObj.common.custom).to.deep.equal(sqlCustom);
         chai.expect(pvObj.common.role).to.equal("value.power");
         chai.expect(pvObj.common.name).to.deep.equal(t("PV power Q.HOME"));
+        chai.expect(pvObj.native.nameHash).to.be.a("string");
+        // Umbenanntes Objekt behält seinen Namen
+        const extObj = await harness.objects.getObjectAsync("qhome-ess-hyb-g2.0.PvPwExt");
+        chai.expect(extObj.common.name).to.equal("Zweiter Wechselrichter");
         // ColecTm: Typ wechselt von Text zu Zeitstempel, der Wert wird beim ersten Abruf ersetzt
         const colec = await harness.objects.getObjectAsync("qhome-ess-hyb-g2.0.ColecTm");
         chai.expect(colec.common.type).to.equal("number");
@@ -202,7 +218,7 @@ tests.integration(path.join(__dirname, ".."), {
           native: {
             hostname: `127.0.0.1:${PORT + 2}`,
             batCapacity: 4,
-            uptIntervall: 1,
+            updateInterval: 1,
             extPvSources: [{ enabled: true, name: "Sungrow", stateId: extId, unit: "W" }],
           },
         });

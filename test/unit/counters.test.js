@@ -8,6 +8,7 @@ const {
   derive,
   counterObjects,
   MAX_GAP_MS,
+  maxGapFor,
 } = require("../../lib/counters");
 
 /** Messwerte wie aus computeValues() */
@@ -103,6 +104,32 @@ describe("CounterEngine", () => {
     c.interrupt();
     c.update(sample({ PvPwTotal: 5 }), t0 + MAX_GAP_MS + 2000);
     expect(c.periods.day.values.PvGen).to.equal(0);
+  });
+
+  it("zählt auch bei Abrufintervallen ab 60 s", () => {
+    expect(maxGapFor(1000)).to.equal(MAX_GAP_MS);
+    expect(maxGapFor(60000)).to.equal(180000);
+    const c = new CounterEngine({ intervalMs: 60000 });
+    const t0 = at(2026, 10, 10, 12);
+    c.update(sample({ PvPwTotal: 3.6 }), t0);
+    // Intervall plus Dauer des Abrufs
+    c.update(sample({ PvPwTotal: 3.6 }), t0 + 61500);
+    expect(c.periods.day.values.PvGen).to.be.closeTo(3.6 * 61.5 / 3600, 1e-12);
+  });
+
+  it("setzt bei zurückgestellter Uhr keine Zähler zurück", () => {
+    const c = new CounterEngine();
+    const t0 = at(2026, 10, 10, 12);
+    c.update(sample({ PvPwTotal: 3.6 }), t0);
+    c.update(sample({ PvPwTotal: 3.6 }), t0 + 1000);
+    const before = c.periods.day.values.PvGen;
+    expect(c.update(sample({ PvPwTotal: 3.6 }), at(2000, 0, 1, 0))).to.deep.equal([]);
+    expect(c.clockBehind).to.equal(true);
+    expect(c.periods.day.key).to.equal("2026-11-10");
+    expect(c.periods.day.values.PvGen).to.equal(before);
+    // Uhr wieder richtig: normal weiter
+    c.update(sample({ PvPwTotal: 3.6 }), t0 + 5000);
+    expect(c.clockBehind).to.equal(false);
   });
 
   it("ignoriert negative Werte", () => {

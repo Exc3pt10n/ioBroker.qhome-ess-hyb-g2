@@ -1,10 +1,11 @@
 "use strict";
 
+const crypto = require("node:crypto");
 const utils = require("@iobroker/adapter-core");
 const axios = require("axios");
-const { STATES, OBSOLETE_STATES, computeValues } = require("./lib/ess");
+const { STATES, computeValues, invalidFields } = require("./lib/ess");
 const { CounterEngine, PERIODS, QUANTITIES, counterObjects } = require("./lib/counters");
-const { ExternalSources, normalizeSources } = require("./lib/external");
+const { ExternalSources, normalizeSources, STALE_MS } = require("./lib/external");
 const { t } = require("./lib/i18n");
 
 /** Zählerstände spätestens alle x ms in die Datenpunkte schreiben */
@@ -12,6 +13,20 @@ const COUNTER_FLUSH_MS = 10 * 1000;
 
 /** Größte zulässige Timer-Dauer in Node.js (ms), größere Werte lösen sofort aus */
 const MAX_TIMER_MS = 2147483647;
+
+/** Grenzen für die Wartezeit auf eine Antwort des ESS (ms) */
+const MIN_REQUEST_TIMEOUT_MS = 5 * 1000;
+const MAX_REQUEST_TIMEOUT_MS = 30 * 1000;
+
+/**
+ * Kurzer Fingerabdruck eines Objektnamens. Der Adapter merkt sich in
+ * native.nameHash, welchen Namen er selbst gesetzt hat; weicht der Name
+ * davon ab, hat ihn der Nutzer geändert.
+ * @param {any} name
+ */
+function nameHash(name) {
+  return crypto.createHash("sha1").update(JSON.stringify(name)).digest("hex").slice(0, 12);
+}
 
 class QHomeEssHybG2 extends utils.Adapter {
   /**
@@ -29,6 +44,9 @@ class QHomeEssHybG2 extends utils.Adapter {
     this.counters = new CounterEngine();
     this.lastFlush = 0;
     this.external = new ExternalSources([]);
+    /** zuletzt gemeldete ungültige Felder der ESS-Antwort */
+    this.lastInvalidFields = "";
+    this.clockBehindReported = false;
 
     this.on("ready", this.onReady.bind(this));
     this.on("stateChange", this.onStateChange.bind(this));
@@ -37,15 +55,16 @@ class QHomeEssHybG2 extends utils.Adapter {
 
   async onReady() {
     await this.setStateAsync("info.connection", false, true);
+    await this.migrateConfig();
 
     const hostname = (this.config.hostname || "").toString().trim();
     const batCapacity = parseFloat(String(this.config.batCapacity));
-    const interval = parseFloat(String(this.config.uptIntervall));
+    const interval = parseFloat(String(this.config.updateInterval));
 
     const intervalMs = Math.round(interval * 1000);
     if (!hostname || !(batCapacity > 0) || !(intervalMs >= 1000 && intervalMs <= MAX_TIMER_MS)) {
       this.log.error(
-        `Invalid configuration (hostname: "${hostname}", batCapacity: ${this.config.batCapacity}, uptIntervall: ${this.config.uptIntervall}; the polling interval must be between 1 and ${Math.floor(MAX_TIMER_MS / 1000)} seconds). Adapter is not started.`
+        `Invalid configuration (hostname: "${hostname}", batCapacity: ${this.config.batCapacity}, updateInterval: ${this.config.updateInterval}; the polling interval must be between 1 and ${Math.floor(MAX_TIMER_MS / 1000)} seconds). Adapter is not started.`
       );
       return;
     }
@@ -53,19 +72,37 @@ class QHomeEssHybG2 extends utils.Adapter {
     this.hostname = hostname;
     this.batCapacity = batCapacity;
     this.intervalMs = intervalMs;
+    this.requestTimeoutMs = Math.min(MAX_REQUEST_TIMEOUT_MS, Math.max(MIN_REQUEST_TIMEOUT_MS, intervalMs));
     this.url = `http://${hostname}/R3EMSAPP_REAL.ems?file=ESSRealtimeStatus.json`;
+    this.counters = new CounterEngine({ intervalMs });
 
     await this.setupExternalSources();
-    await this.removeObsoleteStates();
     await this.createStates();
     await this.createCounterObjects();
     await this.restoreCounters();
     await this.poll();
   }
 
+  /**
+   * Einstellung "uptIntervall" (bis 0.5.x) in "updateInterval" umbenennen.
+   * Das Ändern des Instanzobjekts startet die Instanz neu.
+   */
+  async migrateConfig() {
+    const id = `system.adapter.${this.namespace}`;
+    const obj = await this.getForeignObjectAsync(id);
+    if (!obj || !obj.native || !Object.prototype.hasOwnProperty.call(obj.native, "uptIntervall")) return;
+    obj.native.updateInterval = obj.native.uptIntervall;
+    delete obj.native.uptIntervall;
+    this.config.updateInterval = obj.native.updateInterval;
+    await this.setForeignObjectAsync(id, obj);
+    this.log.info(`Setting "uptIntervall" renamed to "updateInterval" (${obj.native.updateInterval} s)`);
+  }
+
   /** Zusätzliche PV-Erzeuger abonnieren und Startwerte einlesen */
   async setupExternalSources() {
-    this.external = new ExternalSources(normalizeSources(this.config.extPvSources));
+    const maxAge = parseFloat(String(this.config.extPvMaxAge));
+    const maxAgeMs = Number.isFinite(maxAge) && maxAge >= 0 ? Math.round(maxAge * 1000) : STALE_MS;
+    this.external = new ExternalSources(normalizeSources(this.config.extPvSources), { maxAgeMs });
     for (const src of this.external.sources) {
       const obj = await this.getForeignObjectAsync(src.id);
       if (!obj) {
@@ -102,24 +139,24 @@ class QHomeEssHybG2 extends utils.Adapter {
   }
 
   /**
-   * Datenpunkte früherer Versionen löschen. Hat ein Datenpunkt Einstellungen
-   * anderer Adapter (History, SQL, InfluxDB …) in common.custom, bleibt er
-   * erhalten, damit diese Einstellungen nicht verloren gehen.
+   * Objekt anlegen bzw. aktualisieren, ohne vom Nutzer geänderte Namen zu
+   * überschreiben. Objekte ohne native.nameHash stammen aus Versionen, die den
+   * Namen bei jedem Start gesetzt haben; sie bekommen einmalig den aktuellen
+   * Namen.
+   * @param {string} id
+   * @param {any} obj
    */
-  async removeObsoleteStates() {
-    for (const id of OBSOLETE_STATES) {
-      const obj = await this.getObjectAsync(id);
-      if (!obj) continue;
-      const custom = obj.common && obj.common.custom;
-      if (custom && Object.keys(custom).length > 0) {
-        this.log.warn(
-          `Obsolete state ${id} is no longer updated but was kept because it has custom settings (e.g. history); delete it manually if no longer needed`
-        );
-        continue;
-      }
-      await this.delObjectAsync(id);
-      this.log.info(`Obsolete state ${id} deleted`);
+  async ensureObject(id, obj) {
+    const existing = await this.getObjectAsync(id);
+    const stored = existing && existing.native && existing.native.nameHash;
+    if (existing && existing.common && stored && stored !== nameHash(existing.common.name)) {
+      // Vom Nutzer umbenannt: Namen und Fingerabdruck nicht anfassen
+      const common = { ...obj.common };
+      delete common.name;
+      await this.extendObjectAsync(id, { ...obj, common, native: {} });
+      return;
     }
+    await this.extendObjectAsync(id, { ...obj, native: { ...obj.native, nameHash: nameHash(obj.common.name) } });
   }
 
   async createStates() {
@@ -134,7 +171,7 @@ class QHomeEssHybG2 extends utils.Adapter {
       };
       if (def.states) common.states = def.states;
 
-      await this.extendObjectAsync(id, {
+      await this.ensureObject(id, {
         type: "state",
         common,
         native: {},
@@ -143,7 +180,7 @@ class QHomeEssHybG2 extends utils.Adapter {
   }
 
   async createCounterObjects() {
-    await this.extendObjectAsync("counters", {
+    await this.ensureObject("counters", {
       type: "folder",
       common: { name: t("Energy counters") },
       native: {},
@@ -153,7 +190,7 @@ class QHomeEssHybG2 extends utils.Adapter {
         def.type === "state"
           ? { type: "number", read: true, write: false, unit: "", ...def.common }
           : def.common;
-      await this.extendObjectAsync(`counters.${id}`, {
+      await this.ensureObject(`counters.${id}`, {
         type: def.type,
         common,
         native: {},
@@ -204,6 +241,38 @@ class QHomeEssHybG2 extends utils.Adapter {
     }
   }
 
+  /**
+   * Nach einer Prüfung auf Zeitraumwechsel: Vorzeitraum schreiben und
+   * eine nachgehende Systemuhr melden.
+   * @param {string[]} rolled
+   */
+  async afterRollover(rolled) {
+    if (rolled.length > 0) {
+      this.log.debug(`Period change: ${rolled.join(", ")}`);
+      await this.writePreviousPeriods(rolled);
+    }
+    if (this.counters.clockBehind && !this.clockBehindReported) {
+      this.log.warn("System time is earlier than the stored counter period; counters are kept until the time is correct");
+    }
+    this.clockBehindReported = this.counters.clockBehind;
+  }
+
+  /**
+   * Fehlende oder ungültige Felder der ESS-Antwort melden (sie zählen als 0).
+   * Nur bei einer Änderung warnen, nicht bei jedem Abruf.
+   * @param {string[]} fields
+   */
+  reportInvalidFields(fields) {
+    const key = fields.join(",");
+    if (key === this.lastInvalidFields) return;
+    if (fields.length > 0) {
+      this.log.warn(`ESS response has missing or non-numeric fields (counted as 0): ${fields.join(", ")}`);
+    } else {
+      this.log.info("ESS response is complete again");
+    }
+    this.lastInvalidFields = key;
+  }
+
   /** poll() aus dem Timer: Fehler abfangen statt unbehandelter Promise-Ablehnung */
   pollSafe() {
     this.poll().catch((e) => this.log.error(`Unexpected error while polling: ${e && e.message ? e.message : e}`));
@@ -214,12 +283,15 @@ class QHomeEssHybG2 extends utils.Adapter {
 
     try {
       const response = await axios.get(this.url, {
-        timeout: Math.max(this.intervalMs, 5000),
+        timeout: this.requestTimeoutMs,
       });
+      // Während des Abrufs beendet: nichts mehr schreiben
+      if (this.stopped) return;
       const status = response.data && response.data.ESSRealtimeStatus;
       if (!status) {
         throw new Error("Response contains no ESSRealtimeStatus");
       }
+      this.reportInvalidFields(invalidFields(status));
 
       const values = computeValues(status, this.batCapacity, {
         extPvKw: this.externalPvKw(),
@@ -231,10 +303,7 @@ class QHomeEssHybG2 extends utils.Adapter {
 
       const now = Date.now();
       const rolled = this.counters.update(values, now);
-      if (rolled.length > 0) {
-        this.log.debug(`Period change: ${rolled.join(", ")}`);
-        await this.writePreviousPeriods(rolled);
-      }
+      await this.afterRollover(rolled);
       if (rolled.length > 0 || now - this.lastFlush >= COUNTER_FLUSH_MS) {
         await this.flushCounters();
       }
@@ -244,8 +313,18 @@ class QHomeEssHybG2 extends utils.Adapter {
         this.lastPollFailed = false;
       }
     } catch (ex) {
+      if (this.stopped) return;
       this.counters.interrupt();
-      await this.setStateChangedAsync("info.connection", false, true);
+      // Zeitraumwechsel auch ohne Verbindung zum ESS vollziehen, damit der
+      // Vorzeitraum pünktlich und vollständig in den Verlauf kommt
+      try {
+        const rolled = this.counters.rollover(new Date());
+        await this.afterRollover(rolled);
+        if (rolled.length > 0) await this.flushCounters();
+        await this.setStateChangedAsync("info.connection", false, true);
+      } catch (e) {
+        this.log.error(`Updating states after a failed poll failed: ${e && e.message ? e.message : e}`);
+      }
       const msg = `Polling ${this.hostname} failed: ${ex.message}`;
       // Nur beim ersten Fehler warnen, danach nicht jede Sekunde das Log fluten
       if (this.lastPollFailed) this.log.debug(msg);
@@ -263,19 +342,21 @@ class QHomeEssHybG2 extends utils.Adapter {
    * @param {() => void} callback
    */
   onUnload(callback) {
+    this.stopped = true;
+    if (this.pollTimer) this.clearTimeout(this.pollTimer);
+    // Letzten Stand sichern, erst danach Beenden bestätigen
+    const writes = [];
     try {
-      this.stopped = true;
-      if (this.pollTimer) this.clearTimeout(this.pollTimer);
-      // Letzten Stand sichern (best effort, Unload wartet nicht)
       if (this.lastFlush > 0) {
         for (const [id, val] of Object.entries(this.counters.snapshot())) {
-          this.setState(`counters.${id}`, val, true);
+          writes.push(this.setStateAsync(`counters.${id}`, val, true));
         }
       }
-      this.setState("info.connection", false, true);
-    } finally {
-      callback();
+      writes.push(this.setStateAsync("info.connection", false, true));
+    } catch {
+      // Beenden darf nicht scheitern
     }
+    Promise.allSettled(writes).then(() => callback());
   }
 }
 

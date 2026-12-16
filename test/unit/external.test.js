@@ -57,6 +57,16 @@ describe("ExternalSources", () => {
     expect(r2.recovered).to.deep.equal(["Sungrow"]);
   });
 
+  it("Höchstalter einstellbar, 0 = keine Prüfung", () => {
+    const e = new ExternalSources([sungrow], { maxAgeMs: 0 });
+    e.update(sungrow.id, { val: 2000, ts: 0, ack: true });
+    expect(e.sumKw(24 * 3600 * 1000).kw).to.equal(2);
+    const e2 = new ExternalSources([sungrow], { maxAgeMs: 300000 });
+    e2.update(sungrow.id, { val: 2000, ts: 0, ack: true });
+    expect(e2.sumKw(299000).kw).to.equal(2);
+    expect(e2.sumKw(300001).kw).to.equal(0);
+  });
+
   it("ignoriert unbestätigte Werte (ack=false)", () => {
     const e = new ExternalSources([sungrow]);
     e.update(sungrow.id, { val: 1500, ts: 1000, ack: true });

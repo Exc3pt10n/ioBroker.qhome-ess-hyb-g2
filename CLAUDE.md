@@ -22,8 +22,10 @@ auf npm gibt bzw. geben wird. Das prüft der `release-guard` im Pull Request.
 - README, `CHANGELOG_OLD.md` und `DEVELOPMENT.md` sind **englisch**; die deutsche Beschreibung steht in
   `docs/de/README.md` (ohne Installation aus GitHub, ohne Entwickler-Befehle).
 - Log-Meldungen und Fehlertexte sind **englisch** (ohne Übersetzung).
-- `common.name` der Objekte: `{ en, de }`; Statustexte (`common.states`) englisch. Der Unit-Test
-  „Objektnamen" in `test/unit/ess.test.js` prüft das.
+- `common.name` der Objekte: alle 11 Sprachen über `t("<englischer Text>")` aus `lib/i18n.js` (neue Texte dort
+  mit allen Übersetzungen eintragen); Statustexte (`common.states`) englisch. Der Objekt-Prüfer im PR an
+  ioBroker.repositories stuft fehlende Sprachen als Fehler ein (E6001). Der Unit-Test „Objektnamen" in
+  `test/unit/ess.test.js` prüft das.
 - Einstellungsseite: `admin/jsonConfig.json` mit `"i18n": true`, Texte englisch, Übersetzungen in
   `admin/i18n/<lang>/translations.json` für alle 11 Sprachen.
 - Kommentare im Code dürfen deutsch bleiben.

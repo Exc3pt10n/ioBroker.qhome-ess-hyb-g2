@@ -5,6 +5,7 @@ const axios = require("axios");
 const { STATES, OBSOLETE_STATES, computeValues } = require("./lib/ess");
 const { CounterEngine, PERIODS, QUANTITIES, counterObjects } = require("./lib/counters");
 const { ExternalSources, normalizeSources } = require("./lib/external");
+const { t } = require("./lib/i18n");
 
 /** Zählerstände spätestens alle x ms in die Datenpunkte schreiben */
 const COUNTER_FLUSH_MS = 10 * 1000;
@@ -144,7 +145,7 @@ class QHomeEssHybG2 extends utils.Adapter {
   async createCounterObjects() {
     await this.extendObjectAsync("counters", {
       type: "folder",
-      common: { name: { en: "Energy counters", de: "Energiezähler" } },
+      common: { name: t("Energy counters") },
       native: {},
     });
     for (const [id, def] of Object.entries(counterObjects())) {

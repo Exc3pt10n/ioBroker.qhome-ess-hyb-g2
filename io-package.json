@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "qhome-ess-hyb-g2",
-    "version": "0.5.2",
+    "version": "0.5.3",
     "news": {
+      "0.5.3": {
+        "en": "Object names translated into all 11 ioBroker languages (previously only English and German); fixes the object check of the ioBroker repository (E6001)",
+        "de": "Objektnamen in alle 11 ioBroker-Sprachen übersetzt (bisher nur Englisch und Deutsch); behebt die Objektprüfung des ioBroker-Repositorys (E6001)",
+        "ru": "Названия объектов переведены на все 11 языков ioBroker (ранее только английский и немецкий); исправляет проверку объектов репозитория ioBroker (E6001)",
+        "pt": "Nomes de objetos traduzidos para os 11 idiomas do ioBroker (antes apenas inglês e alemão); corrige a verificação de objetos do repositório ioBroker (E6001)",
+        "nl": "Objectnamen vertaald in alle 11 ioBroker-talen (voorheen alleen Engels en Duits); verhelpt de objectcontrole van de ioBroker-repository (E6001)",
+        "fr": "Noms d'objets traduits dans les 11 langues d'ioBroker (auparavant uniquement anglais et allemand) ; corrige la vérification des objets du dépôt ioBroker (E6001)",
+        "it": "Nomi degli oggetti tradotti in tutte le 11 lingue di ioBroker (prima solo inglese e tedesco); corregge il controllo degli oggetti del repository ioBroker (E6001)",
+        "es": "Nombres de objetos traducidos a los 11 idiomas de ioBroker (antes solo inglés y alemán); corrige la comprobación de objetos del repositorio de ioBroker (E6001)",
+        "pl": "Nazwy obiektów przetłumaczone na wszystkie 11 języków ioBroker (wcześniej tylko angielski i niemiecki); naprawia kontrolę obiektów repozytorium ioBroker (E6001)",
+        "uk": "Назви об'єктів перекладено всіма 11 мовами ioBroker (раніше лише англійською та німецькою); виправляє перевірку об'єктів репозиторію ioBroker (E6001)",
+        "zh-cn": "对象名称已翻译为全部 11 种 ioBroker 语言（此前仅有英语和德语）；修复 ioBroker 仓库的对象检查 (E6001)"
+      },
       "0.5.2": {
         "en": "Security update: cross-spawn (dependency of the ioBroker libraries) updated to 7.1.2, fixes a critical vulnerability; no functional changes",
         "de": "Sicherheitsupdate: cross-spawn (Abhängigkeit der ioBroker-Bibliotheken) auf 7.1.2 aktualisiert, behebt eine kritische Sicherheitslücke; keine funktionalen Änderungen",

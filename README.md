@@ -137,6 +137,11 @@ See [DEVELOPMENT.md](DEVELOPMENT.md).
     ### **WORK IN PROGRESS**
 -->
 
+### 0.5.3 (2026-12-16)
+
+- (Exc3pt10n) Object names translated into all 11 ioBroker languages (previously only English and German); fixes the
+  object check of the ioBroker repository (E6001)
+
 ### 0.5.2 (2026-12-07)
 
 - (Exc3pt10n) Security update: `cross-spawn` (dependency of the ioBroker libraries) updated to 7.1.2, fixes a critical

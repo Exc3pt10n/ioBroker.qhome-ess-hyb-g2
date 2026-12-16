@@ -2,6 +2,7 @@ const path = require("path");
 const http = require("http");
 const { tests } = require("@iobroker/testing");
 const chai = require("chai");
+const { t } = require("../lib/i18n");
 
 const PORT = 18089;
 const ESS_RESPONSE = {
@@ -157,7 +158,7 @@ tests.integration(path.join(__dirname, ".."), {
         const pvObj = await harness.objects.getObjectAsync("qhome-ess-hyb-g2.0.PvPw");
         chai.expect(pvObj.common.custom).to.deep.equal(sqlCustom);
         chai.expect(pvObj.common.role).to.equal("value.power");
-        chai.expect(pvObj.common.name).to.deep.equal({ en: "PV power Q.HOME", de: "Photovoltaikleistung Q.HOME" });
+        chai.expect(pvObj.common.name).to.deep.equal(t("PV power Q.HOME"));
         // ColecTm: Typ wechselt von Text zu Zeitstempel, der Wert wird beim ersten Abruf ersetzt
         const colec = await harness.objects.getObjectAsync("qhome-ess-hyb-g2.0.ColecTm");
         chai.expect(colec.common.type).to.equal("number");
@@ -170,7 +171,7 @@ tests.integration(path.join(__dirname, ".."), {
 
         // PvPwTotal ist wieder ein regulärer Datenpunkt (PV Q.HOME + zusätzliche Erzeuger)
         const total = await harness.objects.getObjectAsync("qhome-ess-hyb-g2.0.PvPwTotal");
-        chai.expect(total.common.name).to.deep.equal({ en: "PV power total", de: "Photovoltaikleistung Gesamt" });
+        chai.expect(total.common.name).to.deep.equal(t("PV power total"));
         chai.expect((await harness.states.getStateAsync("qhome-ess-hyb-g2.0.PvPwTotal")).val).to.equal(2);
       });
     });

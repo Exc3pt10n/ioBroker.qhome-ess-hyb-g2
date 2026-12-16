@@ -20,11 +20,12 @@ Unit tests live in `test/unit/`, not next to the sources in `lib/`: everything i
 | `lib/ess.js` | State definitions and conversion of the ESS response (`computeValues`) |
 | `lib/counters.js` | Energy counters per period (integration, period change, previous period) |
 | `lib/external.js` | Additional PV inverters (subscribed foreign states, staleness check) |
+| `lib/i18n.js` | Translations of all object names (11 languages) |
 | `admin/` | Settings page (jsonConfig) and translations (`admin/i18n/<lang>/translations.json`) |
 
 ## Translations
 
-Texts in code and log messages are English. Object names are `{ en, de }` objects; the settings page uses
+Texts in code and log messages are English. Object names are i18n objects in all 11 languages, built with `t("<English text>")` from `lib/i18n.js` (add new texts there with all translations); the settings page uses
 `"i18n": true` with one `translations.json` per language (en, de, ru, pt, nl, fr, it, es, pl, uk, zh-cn).
 
 ## Releases

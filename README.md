@@ -142,6 +142,11 @@ See [DEVELOPMENT.md](DEVELOPMENT.md).
     ### **WORK IN PROGRESS**
 -->
 
+### 0.6.1 (2026-12-16)
+
+- (Exc3pt10n) Fix: no unhandled error ("DB closed") in the log when js-controller restarts the instance during start-up,
+  e.g. right after the setting `uptIntervall` was migrated to `updateInterval`.
+
 ### 0.6.0 (2026-12-16)
 
 - (Exc3pt10n) **Breaking:** `BtChargeIndicator` and `BtDisChargeIndicator` are now booleans (`true`/`false`, role

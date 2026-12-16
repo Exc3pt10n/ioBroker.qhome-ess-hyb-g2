@@ -53,9 +53,24 @@ class QHomeEssHybG2 extends utils.Adapter {
     this.on("unload", this.onUnload.bind(this));
   }
 
+  /**
+   * Fehler beim Start abfangen. Startet js-controller die Instanz währenddessen
+   * neu (z. B. nach der Migration der Einstellungen), schlagen die restlichen
+   * Datenbankzugriffe fehl; das ist dann kein Fehler.
+   */
   async onReady() {
+    try {
+      await this.start();
+    } catch (e) {
+      if (this.stopped) return;
+      this.log.error(`Start failed: ${e && e.message ? e.message : e}`);
+    }
+  }
+
+  async start() {
     await this.setStateAsync("info.connection", false, true);
     await this.migrateConfig();
+    if (this.stopped) return;
 
     const hostname = (this.config.hostname || "").toString().trim();
     const batCapacity = parseFloat(String(this.config.batCapacity));
@@ -80,12 +95,14 @@ class QHomeEssHybG2 extends utils.Adapter {
     await this.createStates();
     await this.createCounterObjects();
     await this.restoreCounters();
+    if (this.stopped) return;
     await this.poll();
   }
 
   /**
    * Einstellung "uptIntervall" (bis 0.5.x) in "updateInterval" umbenennen.
-   * Das Ändern des Instanzobjekts startet die Instanz neu.
+   * Das Ändern des Instanzobjekts lässt js-controller die Instanz kurz darauf
+   * neu starten; bis dahin läuft der Start mit dem übernommenen Wert weiter.
    */
   async migrateConfig() {
     const id = `system.adapter.${this.namespace}`;

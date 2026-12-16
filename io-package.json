@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "qhome-ess-hyb-g2",
-    "version": "0.6.0",
+    "version": "0.6.1",
     "news": {
+      "0.6.1": {
+        "en": "Fix: no unhandled error in the log when the instance restarts during start-up (e.g. after the settings were migrated)",
+        "de": "Fehlerbehebung: kein unbehandelter Fehler im Log, wenn die Instanz während des Starts neu startet (z. B. nach der Migration der Einstellungen)",
+        "ru": "Исправление: нет необработанной ошибки в журнале, если экземпляр перезапускается во время запуска (например, после переноса настроек)",
+        "pt": "Correção: nenhum erro não tratado no registo quando a instância reinicia durante o arranque (por exemplo, após a migração das configurações)",
+        "nl": "Oplossing: geen onafgehandelde fout in het logboek wanneer de instantie tijdens het opstarten herstart (bijv. na de migratie van de instellingen)",
+        "fr": "Correction : plus d'erreur non gérée dans le journal lorsque l'instance redémarre pendant le démarrage (par ex. après la migration des paramètres)",
+        "it": "Correzione: nessun errore non gestito nel log quando l'istanza si riavvia durante l'avvio (ad es. dopo la migrazione delle impostazioni)",
+        "es": "Corrección: ningún error no controlado en el registro cuando la instancia se reinicia durante el arranque (p. ej., tras migrar los ajustes)",
+        "pl": "Poprawka: brak nieobsłużonego błędu w logu, gdy instancja uruchamia się ponownie podczas startu (np. po migracji ustawień)",
+        "uk": "Виправлення: немає необробленої помилки в журналі, якщо екземпляр перезапускається під час запуску (наприклад, після перенесення налаштувань)",
+        "zh-cn": "修复：实例在启动过程中重启（例如迁移设置后）时，日志中不再出现未处理的错误"
+      },
       "0.6.0": {
         "en": "Breaking: battery charge/discharge indicators are booleans. Counters work with long polling intervals, setting renamed to updateInterval (migrated), maximum age for additional inverters, user object names are kept, new icon",
         "de": "Breaking: Lade-/Entladeindikatoren der Batterie sind boolesch. Zähler funktionieren mit langen Abfrageintervallen, Einstellung in updateInterval umbenannt (migriert), Höchstalter für zusätzliche Erzeuger, eigene Objektnamen bleiben erhalten, neues Icon",

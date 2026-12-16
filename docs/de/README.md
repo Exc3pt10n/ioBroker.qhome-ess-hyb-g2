@@ -15,9 +15,8 @@ bei deutscher Systemsprache anzeigt.
 
 ## Installation
 
-Den Adapter in der Admin-Oberfläche unter *Adapter* installieren und eine Instanz anlegen. Solange er nicht im
-ioBroker-Repository steht: *Adapter* → *Installieren aus eigener URL* → Reiter *npm* mit dem Paketnamen
-`iobroker.qhome-ess-hyb-g2`.
+Den Adapter wie jeden anderen Adapter in der Admin-Oberfläche unter *Adapter* installieren und eine Instanz
+anlegen.
 
 Voraussetzungen: Node.js ≥ 22, js-controller ≥ 6.0.11, Admin ≥ 7.6.20.
 
@@ -29,6 +28,7 @@ Voraussetzungen: Node.js ≥ 22, js-controller ≥ 6.0.11, Admin ≥ 7.6.20.
 | Speicherkapazität (kWh) | Nutzbare Kapazität der Batterie | `4` |
 | Abfrageintervall (Sekunden) | Abstand zwischen zwei Abrufen (1 … 2.147.483 s) | `1` |
 | Zusätzliche PV-Erzeuger | Leistungs-Datenpunkte weiterer Wechselrichter, siehe unten | – |
+| Höchstalter der Werte (Sekunden) | Ältere Werte der zusätzlichen Erzeuger zählen als 0 (0 = unbegrenzt) | `60` |
 
 ### Zusätzliche PV-Erzeuger
 
@@ -44,9 +44,10 @@ Datenpunkte und rechnet ihre Leistung bei jedem Abruf ein:
   Einspeisung, sein eigener Verbrauchswert ist dann zu niedrig. Sobald mindestens ein
   Erzeuger eingetragen ist, berechnet der Adapter `ConsPw` deshalb aus der Energiebilanz:
   `PvPwTotal` + Netzbezug − Einspeisung + Batterie-Entladung − Batterie-Ladung.
-- Es zählen nur bestätigte Werte (`ack = true`). Werte, die älter als 60 Sekunden sind (z. B. nachts, wenn der Wechselrichter nicht
-  antwortet, oder wenn dessen Adapter ausfällt), zählen als 0. War der letzte Wert
-  größer als 0, steht eine Warnung im Log.
+- Es zählen nur bestätigte Werte (`ack = true`). Werte, die älter als das Höchstalter sind (Standard 60 Sekunden;
+  z. B. nachts, wenn der Wechselrichter nicht antwortet, oder wenn dessen Adapter ausfällt), zählen als 0. War der
+  letzte Wert größer als 0, steht eine Warnung im Log. Schreibt der andere Adapter seinen Datenpunkt nur bei
+  Änderungen, das Höchstalter erhöhen oder auf 0 setzen.
 
 ## Datenpunkte
 
@@ -66,18 +67,21 @@ Datenpunkte und rechnet ihre Leistung bei jedem Abruf ein:
 | `BtPw` | Batterieleistung | kW |
 | `BtStusCd` | Batteriestatus (0 = Entladen, 1 = Laden, 2 = Ruhe, d. h. weder Laden noch Entladen) | |
 | `BtPwCharge` / `BtPwDisCharge` | Lade-/Entladeleistung Batterie | W |
-| `BtChargeIndicator` / `BtDisChargeIndicator` | 1, wenn geladen / entladen wird | |
+| `BtChargeIndicator` / `BtDisChargeIndicator` | `true`, wenn geladen / entladen wird (Rolle `indicator`) | |
 | `BtLast` | Restlaufzeit bis voll / leer | min |
 | `PcsPw` / `AbsPcsPw` | Wechselrichterleistung | W / kW |
-| `PowerOutletPw`, `OperStusCd`, `EmsOpMode`, `RankPer`, `ErrorCnt` | Rohwerte des ESS | |
+| `PowerOutletPw` | Leistung der Steckdose (Rohwert, Einheit vom Hersteller nicht dokumentiert) | |
+| `OperStusCd`, `EmsOpMode`, `RankPer`, `ErrorCnt` | Rohwerte des ESS | |
 | `info.connection` | Verbindung zum ESS | |
 
 ## Energiezähler
 
 Unter `counters.*` zählt der Adapter die Energie für **Tag, Woche, Monat, Quartal,
 Halbjahr, Jahr und Gesamt**. Grundlage sind die abgerufenen Leistungswerte, integriert über die
-tatsächlich vergangene Zeit. Lücken von mehr als 60 Sekunden, zum Beispiel weil das
-ESS nicht erreichbar war, werden nicht hochgerechnet.
+tatsächlich vergangene Zeit. Lücken von mehr als drei Abfrageintervallen (mindestens 60 Sekunden), zum Beispiel weil
+das ESS nicht erreichbar war, werden nicht hochgerechnet. Zeitraumwechsel finden auch statt, solange das ESS nicht
+erreichbar ist. Liegt die Systemzeit vor dem gespeicherten Zeitraum (z. B. vor der Zeitsynchronisation), bleiben die
+Zähler erhalten und im Log steht eine Warnung.
 
 | Zeitraum | Kanal | Vorzeitraum |
 |---|---|---|

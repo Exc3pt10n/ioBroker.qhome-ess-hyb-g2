@@ -4,9 +4,11 @@
     "Battery capacity (kWh)": "Speicherkapazität (kWh)",
     "Polling interval (seconds)": "Abfrageintervall (Sekunden)",
     "Additional PV inverters": "Zusätzliche PV-Erzeuger",
-    "Power data points of other PV inverters (e.g. from another adapter). They are added to PvPwTotal and the PV counters. Because the Q.HOME meters at the grid connection point, consumption is then calculated from the energy balance. Values older than 60 s count as 0.": "Leistungs-Datenpunkte weiterer Wechselrichter (z. B. aus einem anderen Adapter). Sie fließen in PvPwTotal und die PV-Zähler ein. Da der Q.HOME am Hausanschluss misst, wird der Verbrauch dann aus der Energiebilanz berechnet. Werte älter als 60 s zählen als 0.",
+    "Power data points of other PV inverters (e.g. from another adapter). They are added to PvPwTotal and the PV counters. Because the Q.HOME meters at the grid connection point, consumption is then calculated from the energy balance. Values older than the maximum age count as 0.": "Leistungs-Datenpunkte weiterer Wechselrichter (z. B. aus einem anderen Adapter). Sie fließen in PvPwTotal und die PV-Zähler ein. Da der Q.HOME am Hausanschluss misst, wird der Verbrauch dann aus der Energiebilanz berechnet. Werte, die älter als das Höchstalter sind, zählen als 0.",
     "Active": "Aktiv",
     "Name": "Name",
     "Power data point": "Leistungs-Datenpunkt",
-    "Unit": "Einheit"
+    "Unit": "Einheit",
+    "Maximum age of values (seconds, 0 = no limit)": "Höchstalter der Werte (Sekunden, 0 = unbegrenzt)",
+    "Increase if a data point is only written on changes": "Erhöhen, wenn ein Datenpunkt nur bei Änderungen geschrieben wird"
 }

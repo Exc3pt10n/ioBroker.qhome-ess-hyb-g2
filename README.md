@@ -33,6 +33,7 @@ Requirements: Node.js ≥ 22, js-controller ≥ 6.0.11, Admin ≥ 7.6.20.
 | Battery capacity (kWh) | Usable capacity of the battery | `4` |
 | Polling interval (seconds) | Time between two requests (1 … 2,147,483 s) | `1` |
 | Additional PV inverters | Power states of further inverters, see below | – |
+| Maximum age of values (seconds) | Values of additional inverters older than this count as 0 (0 = no limit) | `60` |
 
 ### Additional PV inverters
 
@@ -46,8 +47,9 @@ adds their power on every request:
   additional inverters only as lower grid purchase or higher feed-in, so its own consumption value is too low. As soon
   as at least one inverter is configured, the adapter therefore calculates `ConsPw` from the energy balance:
   `PvPwTotal` + grid purchase − feed-in + battery discharge − battery charge.
-- Only confirmed values (`ack = true`) are used. Values older than 60 seconds (e.g. at night when the inverter does not
-  answer, or when its adapter is stopped) count as 0. If the last value was greater than 0, a warning is logged.
+- Only confirmed values (`ack = true`) are used. Values older than the maximum age (default 60 seconds; e.g. at night
+  when the inverter does not answer, or when its adapter is stopped) count as 0. If the last value was greater than 0,
+  a warning is logged. Increase the maximum age, or set it to 0, if the other adapter writes its state only on changes.
 
 ## States
 
@@ -67,17 +69,20 @@ adds their power on every request:
 | `BtPw` | Battery power | kW |
 | `BtStusCd` | Battery status (0 = discharging, 1 = charging, 2 = idle) | |
 | `BtPwCharge` / `BtPwDisCharge` | Battery charging / discharging power | W |
-| `BtChargeIndicator` / `BtDisChargeIndicator` | 1 while charging / discharging | |
+| `BtChargeIndicator` / `BtDisChargeIndicator` | `true` while charging / discharging (role `indicator`) | |
 | `BtLast` | Remaining time until full / empty | min |
 | `PcsPw` / `AbsPcsPw` | Inverter power | W / kW |
-| `PowerOutletPw`, `OperStusCd`, `EmsOpMode`, `RankPer`, `ErrorCnt` | Raw values of the ESS | |
+| `PowerOutletPw` | Power of the power outlet (raw value, unit not documented by the manufacturer) | |
+| `OperStusCd`, `EmsOpMode`, `RankPer`, `ErrorCnt` | Raw values of the ESS | |
 | `info.connection` | Connection to the ESS | |
 
 ## Energy counters
 
 Under `counters.*` the adapter counts the energy for **day, week, month, quarter, half-year, year and total**. The
-basis are the polled power values, integrated over the time that actually passed. Gaps of more than 60 seconds (e.g.
-when the ESS was not reachable) are not extrapolated.
+basis are the polled power values, integrated over the time that actually passed. Gaps of more than three polling intervals (at least 60 seconds; e.g.
+when the ESS was not reachable) are not extrapolated. Period changes are also applied while the ESS is not reachable.
+If the system time is earlier than the stored period (e.g. before the time is synchronized), the counters are kept
+and a warning is logged.
 
 | Period | Channel | Previous period |
 |---|---|---|
@@ -136,6 +141,22 @@ See [DEVELOPMENT.md](DEVELOPMENT.md).
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+
+### 0.6.0 (2026-12-16)
+
+- (Exc3pt10n) **Breaking:** `BtChargeIndicator` and `BtDisChargeIndicator` are now booleans (`true`/`false`, role
+  `indicator`) instead of 1/0; adjust visualizations and scripts that compare with 1/0.
+- (Exc3pt10n) Energy counters also work with polling intervals of 60 seconds or more (allowed gap is now three polling
+  intervals, at least 60 seconds).
+- (Exc3pt10n) Setting `uptIntervall` renamed to `updateInterval`; existing instances are migrated automatically.
+- (Exc3pt10n) New setting: maximum age of the values of additional PV inverters (default 60 s, 0 = no limit), for
+  states that are only written on changes.
+- (Exc3pt10n) Period changes are applied even while the ESS is not reachable; a system time that lies before the
+  stored period no longer resets the counters.
+- (Exc3pt10n) Object names changed by the user are kept; missing or non-numeric fields in the ESS response are logged;
+  the request timeout is limited to 30 s; the last counter values are written completely when the adapter stops.
+- (Exc3pt10n) `PowerOutletPw` has the role `value.power`; new adapter icon; German documentation linked in
+  `common.docs`.
 
 ### 0.5.3 (2026-12-16)
 

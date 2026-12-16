@@ -1,7 +1,7 @@
 "use strict";
 
 const { expect } = require("chai");
-const { STATES, computeValues, transformTimestamp } = require("../../lib/ess");
+const { STATES, computeValues, invalidFields, transformTimestamp } = require("../../lib/ess");
 
 const base = {
   ColecTm: "20251110143005",
@@ -34,6 +34,15 @@ describe("transformTimestamp", () => {
   });
 });
 
+describe("invalidFields", () => {
+  it("meldet fehlende und nicht numerische Felder", () => {
+    expect(invalidFields(base)).to.deep.equal([]);
+    const rest = { ...base };
+    delete rest.PvPw;
+    expect(invalidFields({ ...rest, GridPw: "n/a" })).to.deep.equal(["GridPw", "PvPw"]);
+  });
+});
+
 describe("computeValues", () => {
   it("Einspeisung + Laden", () => {
     const v = computeValues(base, 4);
@@ -42,8 +51,8 @@ describe("computeValues", () => {
     expect(v.GridPwPurchase).to.equal(0);
     expect(v.BtCap).to.equal(2);
     expect(v.BtPwCharge).to.equal(500);
-    expect(v.BtChargeIndicator).to.equal(1);
-    expect(v.BtDisChargeIndicator).to.equal(0);
+    expect(v.BtChargeIndicator).to.equal(true);
+    expect(v.BtDisChargeIndicator).to.equal(false);
     // (4 - 2) kWh / 0.5 kW = 4 h = 240 min
     expect(v.BtLast).to.equal(240);
     expect(v.PvPw).to.equal(2);
@@ -58,7 +67,7 @@ describe("computeValues", () => {
     expect(v.GridPwPurchaseWb).to.equal(500);
     expect(v.GridPwFeedIn).to.equal(0);
     expect(v.BtPwDisCharge).to.equal(1000);
-    expect(v.BtDisChargeIndicator).to.equal(1);
+    expect(v.BtDisChargeIndicator).to.equal(true);
     expect(v.BtLast).to.equal(120);
   });
 

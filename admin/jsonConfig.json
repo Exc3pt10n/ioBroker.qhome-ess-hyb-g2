@@ -23,7 +23,7 @@
       "lg": 4,
       "xl": 4
     },
-    "uptIntervall": {
+    "updateInterval": {
       "type": "number",
       "label": "Polling interval (seconds)",
       "min": 1,
@@ -49,12 +49,26 @@
     "extPvHelp": {
       "type": "staticText",
       "newLine": true,
-      "text": "Power data points of other PV inverters (e.g. from another adapter). They are added to PvPwTotal and the PV counters. Because the Q.HOME meters at the grid connection point, consumption is then calculated from the energy balance. Values older than 60 s count as 0.",
+      "text": "Power data points of other PV inverters (e.g. from another adapter). They are added to PvPwTotal and the PV counters. Because the Q.HOME meters at the grid connection point, consumption is then calculated from the energy balance. Values older than the maximum age count as 0.",
       "xs": 12,
       "sm": 12,
       "md": 12,
       "lg": 12,
       "xl": 12
+    },
+    "extPvMaxAge": {
+      "type": "number",
+      "newLine": true,
+      "label": "Maximum age of values (seconds, 0 = no limit)",
+      "help": "Increase if a data point is only written on changes",
+      "min": 0,
+      "max": 86400,
+      "step": 1,
+      "xs": 12,
+      "sm": 12,
+      "md": 6,
+      "lg": 4,
+      "xl": 4
     },
     "extPvSources": {
       "type": "table",

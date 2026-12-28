@@ -11,6 +11,7 @@ updates:
       production-dependencies:
         patterns:
           - "*"
+        dependency-type: production
       development-dependencies:
         patterns:
           - "*"

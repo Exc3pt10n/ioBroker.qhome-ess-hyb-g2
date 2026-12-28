@@ -27,7 +27,7 @@ auf npm gibt bzw. geben wird. Das prüft der `release-guard` im Pull Request.
   ioBroker.repositories stuft fehlende Sprachen als Fehler ein (E6001). Der Unit-Test „Objektnamen" in
   `test/unit/ess.test.js` prüft das.
 - Einstellungsseite: `admin/jsonConfig.json` mit `"i18n": true`, Texte englisch, Übersetzungen in
-  `admin/i18n/<lang>/translations.json` für alle 11 Sprachen.
+  `admin/i18n/<lang>.json` (Kurzformat) für alle 11 Sprachen.
 - Kommentare im Code dürfen deutsch bleiben.
 
 ## Verteilung über npm

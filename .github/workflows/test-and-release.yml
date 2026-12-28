@@ -85,7 +85,10 @@ jobs:
                   os: ${{ matrix.os }}
                   build: false
 
-    # Nach einem Release: das Paket vom GitHub-Release auf npm veröffentlichen (Trusted Publishing, kein Token)
+    # Nach einem Release: das Paket vom GitHub-Release auf npm veröffentlichen (Trusted Publishing, kein Token).
+    # Bewusst kein ioBroker/testing-action-deploy@v1 (Repochecker W3017): der zentrale npm-publish-Workflow
+    # veröffentlicht genau das am Release hängende .tgz, überspringt bereits veröffentlichte Versionen und
+    # erzeugt die Provenance-Angabe; testing-action-deploy würde aus dem Checkout bauen.
     deploy:
         needs: [check-and-lint, adapter, adapter-tests]
         if: needs.adapter.outputs.released == 'true'

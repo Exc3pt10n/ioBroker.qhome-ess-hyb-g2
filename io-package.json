@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "qhome-ess-hyb-g2",
-    "version": "0.6.1",
+    "version": "0.6.2",
     "news": {
+      "0.6.2": {
+        "en": "Maintenance: settings page translations migrated to the short i18n format (admin/i18n/<lang>.json); no functional changes",
+        "de": "Wartung: Übersetzungen der Einstellungsseite auf das Kurzformat der i18n-Dateien migriert (admin/i18n/<lang>.json); keine funktionalen Änderungen",
+        "ru": "Обслуживание: переводы страницы настроек перенесены на короткий формат файлов i18n (admin/i18n/<lang>.json); функциональных изменений нет",
+        "pt": "Manutenção: traduções da página de configurações migradas para o formato curto de ficheiros i18n (admin/i18n/<lang>.json); sem alterações funcionais",
+        "nl": "Onderhoud: vertalingen van de instellingenpagina gemigreerd naar het korte i18n-bestandsformaat (admin/i18n/<lang>.json); geen functionele wijzigingen",
+        "fr": "Maintenance : traductions de la page de paramètres migrées vers le format court des fichiers i18n (admin/i18n/<lang>.json) ; aucune modification fonctionnelle",
+        "it": "Manutenzione: traduzioni della pagina delle impostazioni migrate al formato breve dei file i18n (admin/i18n/<lang>.json); nessuna modifica funzionale",
+        "es": "Mantenimiento: traducciones de la página de ajustes migradas al formato breve de archivos i18n (admin/i18n/<lang>.json); sin cambios funcionales",
+        "pl": "Konserwacja: tłumaczenia strony ustawień przeniesione do krótkiego formatu plików i18n (admin/i18n/<lang>.json); bez zmian funkcjonalnych",
+        "uk": "Обслуговування: переклади сторінки налаштувань перенесено на короткий формат файлів i18n (admin/i18n/<lang>.json); функціональних змін немає",
+        "zh-cn": "维护：设置页面的翻译已迁移到 i18n 文件的简短格式（admin/i18n/<lang>.json）；无功能变更"
+      },
       "0.6.1": {
         "en": "Fix: no unhandled error in the log when the instance restarts during start-up (e.g. after the settings were migrated)",
         "de": "Fehlerbehebung: kein unbehandelter Fehler im Log, wenn die Instanz während des Starts neu startet (z. B. nach der Migration der Einstellungen)",

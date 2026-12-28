@@ -142,6 +142,11 @@ See [DEVELOPMENT.md](DEVELOPMENT.md).
     ### **WORK IN PROGRESS**
 -->
 
+### 0.6.2 (2026-12-28)
+
+- (Exc3pt10n) Maintenance: settings page translations migrated to the short i18n format
+  (`admin/i18n/<lang>.json`); no functional changes.
+
 ### 0.6.1 (2026-12-16)
 
 - (Exc3pt10n) Fix: no unhandled error ("DB closed") in the log when js-controller restarts the instance during start-up,

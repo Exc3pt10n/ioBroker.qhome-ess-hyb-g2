@@ -32,8 +32,8 @@ auf npm gibt bzw. geben wird. Das prüft der `release-guard` im Pull Request.
 
 ## Verteilung über npm
 
-Der Adapter wird über npm verteilt (Parameter `npm-package: true` im zentralen Workflow); ins
-ioBroker-Repository kommt er erst, wenn Sebastian das entscheidet.
+Der Adapter wird über npm verteilt (Parameter `npm-package: true` im zentralen Workflow) und ist im
+ioBroker-Repository (latest) gelistet.
 
 - Es gibt **kein** `prepare`-Skript, `common.nogit` ist gesetzt.
 - `@iobroker/testing` bleibt auf dem aktuellen Stand (6.x; bringt chai/mocha/sinon mit), `admin` als globale
@@ -59,10 +59,7 @@ Tags, GitHub-Releases und npm-Versionen entstehen **nur** über den Workflow, ni
   `.tgz` an. Danach veröffentlicht der Job `deploy` genau dieses Paket auf npm (Trusted Publishing, Provenance).
 - Auf Feature-Branches keine Tags pushen; ein versehentlich lokal erstellter Tag wird mit `git tag -d vX.Y.Z`
   wieder gelöscht.
-- Einmalig von Hand (Sebastian): das erste `.tgz` selbst veröffentlichen
-  (`npm publish iobroker.qhome-ess-hyb-g2-X.Y.Z.tgz --access public`), danach auf npmjs beim Paket unter
-  Settings → Trusted publishing GitHub Actions mit Owner `Exc3pt10n`, diesem Repository und dem Workflow
-  `test-and-release.yml` eintragen. `deploy` überspringt Versionen, die es auf npm schon gibt.
+- `deploy` überspringt Versionen, die es auf npm schon gibt.
 
 ## Automatische Tests (GitHub Actions)
 

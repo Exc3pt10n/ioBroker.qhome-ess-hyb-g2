@@ -147,6 +147,10 @@ See [DEVELOPMENT.md](DEVELOPMENT.md).
     ### **WORK IN PROGRESS**
 -->
 
+### 0.6.4 (2027-01-01)
+
+- (Exc3pt10n) Security updates of dependencies (`node-forge`) found by `npm audit`. No functional changes
+
 ### 0.6.3 (2026-12-28)
 
 - (Exc3pt10n) Maintenance: dependencies updated (`@iobroker/adapter-core` 3.5.0, `axios` 1.23.0, ESLint 10,

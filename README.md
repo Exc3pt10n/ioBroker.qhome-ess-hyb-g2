@@ -2,6 +2,7 @@
 
 # ioBroker.qhome-ess-hyb-g2
 
+[![NPM version](https://img.shields.io/npm/v/iobroker.qhome-ess-hyb-g2.svg)](https://www.npmjs.com/package/iobroker.qhome-ess-hyb-g2)
 [![Test and Release](https://github.com/Exc3pt10n/ioBroker.qhome-ess-hyb-g2/actions/workflows/test-and-release.yml/badge.svg?branch=main)](https://github.com/Exc3pt10n/ioBroker.qhome-ess-hyb-g2/actions/workflows/test-and-release.yml)
 
 Reads the real-time values of a **Q CELLS Q.HOME+ ESS HYB-G2** home storage system (hybrid inverter with battery,
@@ -37,8 +38,9 @@ Requirements: Node.js ≥ 22, js-controller ≥ 6.0.11, Admin ≥ 7.6.20.
 
 ### Additional PV inverters
 
-Further inverters that are integrated into ioBroker by another adapter (e.g. `sungrow-local.0.inverter.activePower`)
-can be entered in a table: state, unit (W or kW) and a name for the log. The adapter subscribes to these states and
+Further inverters that are integrated into ioBroker by another adapter (e.g.
+`sungrow-wifi-v31-local.0.inverter.activePower`) can be entered in a table: active, name for the log, state and unit
+(W or kW). Rows that are not active are ignored. The adapter subscribes to these states and
 adds their power on every request:
 
 - `PvPwExt` is the sum of the additional inverters, `PvPwTotal` = `PvPw` + `PvPwExt`.
@@ -52,6 +54,9 @@ adds their power on every request:
   a warning is logged. Increase the maximum age, or set it to 0, if the other adapter writes its state only on changes.
 
 ## States
+
+Names of objects that you changed yourself are kept. Fields that are missing in the response of the ESS or are not numeric
+count as 0 and are logged once as a warning.
 
 | ID | Description | Unit |
 |---|---|---|
@@ -70,7 +75,7 @@ adds their power on every request:
 | `BtStusCd` | Battery status (0 = discharging, 1 = charging, 2 = idle) | |
 | `BtPwCharge` / `BtPwDisCharge` | Battery charging / discharging power | W |
 | `BtChargeIndicator` / `BtDisChargeIndicator` | `true` while charging / discharging (role `indicator`) | |
-| `BtLast` | Remaining time until full / empty | min |
+| `BtLast` | Remaining time until full (charging) or empty (discharging; when idle, at the current consumption) | min |
 | `PcsPw` / `AbsPcsPw` | Inverter power | W / kW |
 | `PowerOutletPw` | Power of the power outlet (raw value, unit not documented by the manufacturer) | |
 | `OperStusCd`, `EmsOpMode`, `RankPer`, `ErrorCnt` | Raw values of the ESS | |
@@ -107,7 +112,7 @@ Each channel contains:
 | `SelfSupply` | Self-supply (consumption − grid purchase) | kWh |
 | `Autarky` | Autarky (self-supply / consumption) | % |
 | `SelfConsRate` | Self-consumption rate ((PV − feed-in) / PV) | % |
-| `periodKey` | Current period, e.g. `2026-11-10`, `2026-W46`, `2026-Q4`, `2026-H2` | |
+| `periodKey` | Current period, e.g. `2026-11-10`, `2026-W46`, `2026-Q4`, `2026-H2` (not under `previous`) | |
 
 A period change is detected on every request, not by a schedule: the previous value moves to `previous` and the
 counter starts at 0. This also works if the adapter was not running at the time of the change. If the adapter was
@@ -141,6 +146,10 @@ See [DEVELOPMENT.md](DEVELOPMENT.md).
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+
+### 0.6.4 (2027-01-01)
+
+- (Exc3pt10n) Security updates of dependencies (`node-forge`) found by `npm audit`. No functional changes
 
 ### 0.6.3 (2026-12-28)
 
@@ -207,4 +216,4 @@ Older changes: [CHANGELOG_OLD.md](CHANGELOG_OLD.md)
 
 MIT License – see [LICENSE](LICENSE).
 
-Copyright (c) 2025-2026 Exc3pt10n <kontakt@jansesoft.de>
+Copyright (c) 2025-2027 Exc3pt10n <kontakt@jansesoft.de>

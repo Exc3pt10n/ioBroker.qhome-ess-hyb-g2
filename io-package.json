@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "qhome-ess-hyb-g2",
-    "version": "0.6.3",
+    "version": "0.6.4",
     "news": {
+      "0.6.4": {
+        "en": "Security updates of dependencies (node-forge), no functional changes",
+        "de": "Sicherheitsupdates von Abhängigkeiten (node-forge), keine funktionalen Änderungen",
+        "ru": "Обновления безопасности зависимостей (node-forge), без функциональных изменений",
+        "pt": "Atualizações de segurança das dependências (node-forge), sem alterações funcionais",
+        "nl": "Beveiligingsupdates van afhankelijkheden (node-forge), geen functionele wijzigingen",
+        "fr": "Mises à jour de sécurité des dépendances (node-forge), aucune modification fonctionnelle",
+        "it": "Aggiornamenti di sicurezza delle dipendenze (node-forge), nessuna modifica funzionale",
+        "es": "Actualizaciones de seguridad de las dependencias (node-forge), sin cambios funcionales",
+        "pl": "Aktualizacje bezpieczeństwa zależności (node-forge), bez zmian funkcjonalnych",
+        "uk": "Оновлення безпеки залежностей (node-forge), без функціональних змін",
+        "zh-cn": "依赖项安全更新（node-forge），无功能变更"
+      },
       "0.6.3": {
         "en": "Maintenance: dependencies updated (@iobroker/adapter-core 3.5.0, axios 1.23.0, ESLint 10, @iobroker/testing 6.3.6); no functional changes",
         "de": "Wartung: Abhängigkeiten aktualisiert (@iobroker/adapter-core 3.5.0, axios 1.23.0, ESLint 10, @iobroker/testing 6.3.6); keine funktionalen Änderungen",
@@ -80,19 +93,6 @@
         "pl": "Aktualizacja bezpieczeństwa: cross-spawn (zależność bibliotek ioBroker) zaktualizowany do 7.1.2, usuwa krytyczną lukę; bez zmian funkcjonalnych",
         "uk": "Оновлення безпеки: cross-spawn (залежність бібліотек ioBroker) оновлено до 7.1.2, усуває критичну вразливість; без функціональних змін",
         "zh-cn": "安全更新：cross-spawn（ioBroker 库的依赖项）已更新至 7.1.2，修复一个严重漏洞；无功能变更"
-      },
-      "0.5.1": {
-        "en": "Maintenance release: first release published to npm by the release pipeline (with provenance), no functional changes",
-        "de": "Wartungsversion: erste Veröffentlichung auf npm über die Release-Pipeline (mit Provenance), keine funktionalen Änderungen",
-        "ru": "Сервисный выпуск: первая публикация в npm через конвейер выпуска (с provenance), без функциональных изменений",
-        "pt": "Versão de manutenção: primeira publicação no npm através do pipeline de lançamento (com provenance), sem alterações funcionais",
-        "nl": "Onderhoudsrelease: eerste publicatie op npm via de release-pipeline (met provenance), geen functionele wijzigingen",
-        "fr": "Version de maintenance : première publication sur npm par le pipeline de publication (avec provenance), aucune modification fonctionnelle",
-        "it": "Versione di manutenzione: prima pubblicazione su npm tramite la pipeline di rilascio (con provenance), nessuna modifica funzionale",
-        "es": "Versión de mantenimiento: primera publicación en npm mediante la canalización de publicación (con provenance), sin cambios funcionales",
-        "pl": "Wydanie serwisowe: pierwsza publikacja w npm przez potok wydań (z provenance), bez zmian funkcjonalnych",
-        "uk": "Сервісний випуск: перша публікація в npm через конвеєр випусків (з provenance), без функціональних змін",
-        "zh-cn": "维护版本：首次通过发布流水线发布到 npm（带 provenance），无功能变更"
       }
     },
     "titleLang": {

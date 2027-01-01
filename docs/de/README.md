@@ -33,8 +33,8 @@ Voraussetzungen: Node.js ≥ 22, js-controller ≥ 6.0.11, Admin ≥ 7.6.20.
 ### Zusätzliche PV-Erzeuger
 
 Weitere Wechselrichter, die über einen anderen Adapter in ioBroker eingebunden sind
-(z. B. `sungrow-local.0.inverter.activePower`), lassen sich in einer Tabelle eintragen:
-Datenpunkt, Einheit (W oder kW) und ein Name für das Log. Der Adapter abonniert die
+(z. B. `sungrow-wifi-v31-local.0.inverter.activePower`), lassen sich in einer Tabelle eintragen:
+Aktiv, Name für das Log, Datenpunkt und Einheit (W oder kW). Nicht aktive Zeilen werden ignoriert. Der Adapter abonniert die
 Datenpunkte und rechnet ihre Leistung bei jedem Abruf ein:
 
 - `PvPwExt` ist die Summe der zusätzlichen Erzeuger, `PvPwTotal` = `PvPw` + `PvPwExt`.
@@ -50,6 +50,9 @@ Datenpunkte und rechnet ihre Leistung bei jedem Abruf ein:
   Änderungen, das Höchstalter erhöhen oder auf 0 setzen.
 
 ## Datenpunkte
+
+Selbst geänderte Objektnamen bleiben erhalten. Felder, die in der Antwort des ESS fehlen oder keine Zahl enthalten, zählen
+als 0 und werden einmal als Warnung protokolliert.
 
 | ID | Beschreibung | Einheit |
 |---|---|---|
@@ -68,7 +71,7 @@ Datenpunkte und rechnet ihre Leistung bei jedem Abruf ein:
 | `BtStusCd` | Batteriestatus (0 = Entladen, 1 = Laden, 2 = Ruhe, d. h. weder Laden noch Entladen) | |
 | `BtPwCharge` / `BtPwDisCharge` | Lade-/Entladeleistung Batterie | W |
 | `BtChargeIndicator` / `BtDisChargeIndicator` | `true`, wenn geladen / entladen wird (Rolle `indicator`) | |
-| `BtLast` | Restlaufzeit bis voll / leer | min |
+| `BtLast` | Restlaufzeit bis voll (Laden) oder leer (Entladen; in Ruhe beim aktuellen Verbrauch) | min |
 | `PcsPw` / `AbsPcsPw` | Wechselrichterleistung | W / kW |
 | `PowerOutletPw` | Leistung der Steckdose (Rohwert, Einheit vom Hersteller nicht dokumentiert) | |
 | `OperStusCd`, `EmsOpMode`, `RankPer`, `ErrorCnt` | Rohwerte des ESS | |
@@ -106,7 +109,7 @@ Jeder Kanal enthält:
 | `SelfSupply` | Eigenversorgung (Verbrauch − Netzbezug) | kWh |
 | `Autarky` | Autarkie (Eigenversorgung / Verbrauch) | % |
 | `SelfConsRate` | Eigenverbrauchsquote ((PV − Einspeisung) / PV) | % |
-| `periodKey` | aktueller Zeitraum, z. B. `2026-11-10`, `2026-W46`, `2026-Q4`, `2026-H2` | |
+| `periodKey` | aktueller Zeitraum, z. B. `2026-11-10`, `2026-W46`, `2026-Q4`, `2026-H2` (nicht unter `previous`) | |
 
 Der Zeitraumwechsel wird bei jedem Abruf erkannt, nicht über einen Zeitplan. Der
 bisherige Stand wandert dann nach `previous` und der Zähler beginnt bei 0. Das
